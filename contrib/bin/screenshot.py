@@ -90,7 +90,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    os.environ["PATH"] = os.pathsep.join((str(tools_bin()), *os.get_exec_path()))
+    setup_termframe()
     if args.theme == "all":
+        # A directory that does not exist hides the custom themes of the user, except on Windows, where hl does not read
+        # this variable. To be replaced with a filter of --list-themes: https://github.com/pamburus/hl/issues/2686
+        os.environ["XDG_CONFIG_HOME"] = str(HL_SRC / "target" / "no-config")
         themes = subprocess.run(
             [str(HL), f"--list-themes={args.mode}"],
             check=True,
@@ -100,8 +105,6 @@ def main() -> None:
         ).stdout.split()
     else:
         themes = [args.theme]
-    os.environ["PATH"] = os.pathsep.join((str(tools_bin()), *os.get_exec_path()))
-    setup_termframe()
     for theme in themes:
         screenshot(args.mode, args.sample, theme, args.termframe_theme)
 
